@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۷ (جایگزین): مقدار نامعتبر
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "عنوان، اولویت و مهلت" as W1
+file "دلیل رد کار" as W2
+
+User --> W1 : ۱. تعیین می‌کند
+W1 --> System : در
+W2 <-- System : ۲. اعلام می‌کند
+User <-- W2 : به
+
+caption عنوان، اولویت یا مهلت نامعتبر است؛ کاری ساخته نمی‌شود.
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۳ (جایگزین): درخواست پس از خروج
+actor "مهمان" as User
+node "سامانهٔ مدیریت کارها" as System
+file "یکی از عملیات ۴ تا ۱۲" as W1
+file "لزوم ورود دوباره" as W2
+
+User --> W1 : ۱. درخواست می‌کند
+W1 --> System : از
+W2 <-- System : ۲. یادآوری می‌کند
+User <-- W2 : به
+
+caption هیچ داده‌ای نمایش داده نمی‌شود و تغییر نمی‌کند.
+@enduml
