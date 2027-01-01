@@ -1,0 +1,55 @@
+@startuml
+!include style.iuml
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+title Snapshot after "ali" adds three tasks and completes one (today = 2027-01-10)
+
+object "<u>session : Session" as session
+object "<u>ali : User" as ali {
+  id = 1
+  username = "ali"
+}
+object "<u>study : TaskList" as study {
+  id = 1
+  ownerId = 1
+  name = "Study"
+}
+object "<u>shopping : TaskList" as shopping {
+  id = 2
+  ownerId = 1
+  name = "Shopping"
+}
+object "<u>exercise : Task" as t1 {
+  id = 1
+  listId = 1
+  title = "Solve the exercise"
+  priority = HIGH
+  status = PENDING
+}
+object "<u>reading : Task" as t2 {
+  id = 2
+  listId = 1
+  title = "Read chapter 7"
+  priority = MEDIUM
+  status = DONE
+}
+object "<u>bread : Task" as t3 {
+  id = 3
+  listId = 2
+  title = "Buy bread"
+  priority = LOW
+  status = PENDING
+}
+object "<u>d1 : Deadline" as d1 {
+  date = 2027-01-15
+}
+session -right- ali : current user
+ali -- study : owns
+ali -- shopping : owns
+study -- t1 : contains
+study -- t2 : contains
+shopping -- t3 : contains
+t1 -- d1 : deadline
+@enduml
