@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۱: ثبت‌نام
+actor "مهمان" as User
+node "سامانهٔ مدیریت کارها" as System
+file "نام کاربری و رمز عبور" as W1
+file "هش رمز عبور" as W2
+file "حساب کاربری" as W3
+
+User --> W1 : ۱. وارد می‌کند
+W1 --> System : در
+System --> W2 : ۲. می‌سازد
+W3 <-- System : ۳. ثبت می‌کند
+User <-- W3 : برای
+@enduml

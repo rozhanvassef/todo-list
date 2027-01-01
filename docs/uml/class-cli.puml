@@ -1,0 +1,95 @@
+@startuml
+!include style.iuml
+hide circle
+hide empty members
+
+package "todo.cli" {
+  class MainMenu {
+    - items : List<MenuItem>
+    - accounts : AccountService
+    - terminal : Terminal
+    + MainMenu(sections : List<MenuSection>, accounts : AccountService, terminal : Terminal)
+    + start() : void
+    - printMenu() : void
+    - run(choice : String) : void
+    - currentAudience() : Audience
+  }
+  interface MenuSection <<interface>> {
+    + items() : List<MenuItem>
+  }
+  class MenuItem <<record>> {
+    - number : int
+    - label : String
+    - audience : Audience
+    - action : Runnable
+  }
+  enum Audience <<enumeration>> {
+    GUEST
+    MEMBER
+  }
+  class AccountMenu {
+    - accounts : AccountService
+    - terminal : Terminal
+    + items() : List<MenuItem>
+    - register() : void
+    - login() : void
+    - logout() : void
+  }
+  class ListMenu {
+    - lists : TaskListService
+    - terminal : Terminal
+    + items() : List<MenuItem>
+    - createList() : void
+    - showLists() : void
+    - deleteList() : void
+  }
+  class TaskMenu {
+    - tasks : TaskService
+    - terminal : Terminal
+    + items() : List<MenuItem>
+    - addTask() : void
+    - showTasks() : void
+    - editTask() : void
+    - askNewTitle(task : Task) : String
+    - askNewPriority(task : Task) : Priority
+    - askNewDeadline(task : Task) : LocalDate
+    - changeStatus() : void
+    - deleteTask() : void
+  }
+  class OverdueMenu {
+    - overdueTasks : OverdueTaskService
+    - terminal : Terminal
+    + items() : List<MenuItem>
+    - showOverdue() : void
+  }
+  class Terminal {
+    - in : BufferedReader
+    - out : PrintStream
+    + print(line : String) : void
+    + ask(prompt : String) : Optional<String>
+    + askText(prompt : String) : String
+    + askId(prompt : String) : long
+    + {static} parsePriority(text : String) : Priority
+    + {static} parseDate(text : String) : LocalDate
+    + {static} toLatinDigits(text : String) : String
+  }
+  class TaskFormatter {
+    ~ {static} format(task : Task) : String
+  }
+}
+MainMenu "1" o-- "1..*" MenuItem
+MainMenu ..> MenuSection
+MenuSection ..> MenuItem
+MenuItem --> "1" Audience
+MenuSection <|.. AccountMenu
+MenuSection <|.. ListMenu
+MenuSection <|.. TaskMenu
+MenuSection <|.. OverdueMenu
+AccountMenu --> "1" Terminal
+ListMenu --> "1" Terminal
+TaskMenu --> "1" Terminal
+OverdueMenu --> "1" Terminal
+MainMenu --> "1" Terminal
+TaskMenu ..> TaskFormatter
+OverdueMenu ..> TaskFormatter
+@enduml

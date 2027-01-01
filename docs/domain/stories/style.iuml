@@ -1,0 +1,28 @@
+skinparam defaultFontName Nazli
+skinparam defaultFontSize 19
+skinparam titleFontSize 21
+skinparam titleFontStyle bold
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #37474F
+skinparam nodesep 28
+skinparam ranksep 30
+skinparam actor {
+  BackgroundColor #BBDEFB
+  BorderColor #1565C0
+}
+skinparam node {
+  BackgroundColor #BBDEFB
+  BorderColor #1565C0
+}
+skinparam file {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E63
+}
+skinparam note {
+  BackgroundColor #F5F5F5
+  BorderColor #9E9E9E
+}
+left to right direction
+skinparam captionFontSize 17
+skinparam dpi 150

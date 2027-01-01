@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title داستان ۷: افزودن کار
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "فهرست" as W1
+file "عنوان، اولویت و مهلت" as W2
+file "کار انجام‌نشده" as W3
+
+User --> W1 : ۱. انتخاب می‌کند
+W1 --> System : در
+User --> W2 : ۲. تعیین می‌کند
+W2 --> System : در
+W3 <-- System : ۳. اضافه می‌کند
+User <-- W3 : برای
+@enduml

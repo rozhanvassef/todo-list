@@ -1,0 +1,13 @@
+@startuml
+!include style.iuml
+title داستان ۵ (جایگزین): نبود فهرست
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "فهرست‌های خود" as W1
+file "پیام نبود فهرست" as W2
+
+User --> W1 : ۱. مرور می‌کند
+W1 --> System : در
+W2 <-- System : ۲. نشان می‌دهد
+User <-- W2 : به
+@enduml

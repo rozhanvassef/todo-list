@@ -1,0 +1,53 @@
+@startuml
+!include style.iuml
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+component "Main\n(composition root)" as main
+component "CLI\n(todo.cli)" as cli
+component "Service\n(todo.service)" as service
+component "In-memory repositories\n(todo.repository.memory)" as memory
+component "Password hashing\n(todo.security)" as security
+component "Domain model\n(todo.model)" as model
+
+interface "AccountService" as iAccount
+interface "TaskListService" as iList
+interface "TaskService" as iTask
+interface "OverdueTaskService" as iOverdue
+interface "UserRepository" as iUserRepo
+interface "TaskListRepository" as iListRepo
+interface "TaskRepository" as iTaskRepo
+interface "PasswordHasher" as iHasher
+
+main ..> cli : starts
+cli --( iAccount
+cli --( iList
+cli --( iTask
+cli --( iOverdue
+iAccount -- service
+iList -- service
+iTask -- service
+iOverdue -- service
+service --( iUserRepo
+service --( iListRepo
+service --( iTaskRepo
+service --( iHasher
+iUserRepo -- memory
+iListRepo -- memory
+iTaskRepo -- memory
+iHasher -- security
+memory ..> model : uses
+security ..> model : uses
+note right of main
+  Main creates the services, the
+  in-memory repositories and the
+  password hasher, and connects
+  them through constructors.
+end note
+note right of model
+  CLI and Service also use
+  the domain model.
+end note
+@enduml

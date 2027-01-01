@@ -1,0 +1,60 @@
+@startuml
+!include style.iuml
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #37474F
+}
+skinparam ConditionEndStyle diamond
+|User|
+start
+:Choose "edit task";
+:Enter task id;
+|TaskMenu|
+if (Is the id a number?) then ([no])
+  :Show input error;
+  stop
+else ([yes])
+endif
+|TaskService|
+:Find own task through OwnershipGuard;
+if (Does the task exist and belong to the user?) then ([no])
+  |TaskMenu|
+  :Show "not found";
+  stop
+else ([yes])
+endif
+|TaskService|
+if (Is the task pending?) then ([no])
+  |TaskMenu|
+  :Show "done task cannot be edited";
+  stop
+else ([yes])
+endif
+|TaskMenu|
+:Show current values;
+|User|
+:Enter new title, priority and deadline;
+|TaskMenu|
+if (Is the format of priority and date valid?) then ([no])
+  :Show input error;
+  stop
+else ([yes])
+endif
+|TaskService|
+:Check title and new deadline;
+if (Are all values valid?) then ([no])
+  |TaskMenu|
+  :Show reason of rejection;
+  stop
+else ([yes])
+endif
+|TaskService|
+:Edit the task;
+|TaskRepository|
+:Save the task;
+|TaskMenu|
+:Show success message;
+stop
+@enduml

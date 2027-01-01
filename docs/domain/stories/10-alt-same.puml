@@ -1,0 +1,13 @@
+@startuml
+!include style.iuml
+title داستان ۱۰ (جایگزین): وضعیت تکراری
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "وضعیت فعلی کار" as W1
+file "تکراری بودن وضعیت" as W2
+
+User --> W1 : ۱. تعیین می‌کند
+W1 --> System : در
+W2 <-- System : ۲. اعلام می‌کند
+User <-- W2 : به
+@enduml
