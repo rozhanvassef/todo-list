@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۲ (جایگزین): اطلاعات ورود نادرست
+actor "مهمان" as User
+node "سامانهٔ مدیریت کارها" as System
+file "نام کاربری و رمز عبور" as W1
+file "خطای ورود" as W2
+
+User --> W1 : ۱. وارد می‌کند
+W1 --> System : در
+W2 <-- System : ۲. اعلام می‌کند
+User <-- W2 : به
+
+caption کاربر همچنان مهمان می‌ماند.
+@enduml

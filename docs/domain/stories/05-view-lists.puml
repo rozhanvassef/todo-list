@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۵: مشاهدهٔ فهرست‌ها
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "فهرست‌های خود" as W1
+file "کارهای انجام‌نشده" as W2
+file "شناسه، نام و تعداد باقی‌مانده" as W3
+
+User --> W1 : ۱. مرور می‌کند
+W1 --> System : در
+System --> W2 : ۲. می‌شمارد
+W3 <-- System : ۳. نشان می‌دهد
+User <-- W3 : به
+@enduml

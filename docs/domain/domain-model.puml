@@ -1,0 +1,104 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam nodesep 90
+skinparam ArrowColor #37474F
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  BackgroundColor<<entity>> #BBDEFB
+  BackgroundColor<<value object>> #FFF8E1
+  BackgroundColor<<enumeration>> #E8F5E9
+}
+hide circle
+hide empty members
+
+class User <<entity>> {
+  - id : long
+  - username : Username
+  - passwordHash : PasswordHash
+  + getId() : long
+  + getUsername() : Username
+  + getPasswordHash() : PasswordHash
+}
+class TaskList <<entity>> {
+  - id : long
+  - ownerId : long
+  - name : ListName
+  + isOwnedBy(userId : long) : boolean
+  + getId() : long
+  + getOwnerId() : long
+  + getName() : ListName
+}
+class Task <<entity>> {
+  - id : long
+  - listId : long
+  - title : TaskTitle
+  - priority : Priority
+  - deadline : Deadline [0..1]
+  - status : TaskStatus = PENDING
+  + requireEditable() : void
+  + edit(title : TaskTitle, priority : Priority, deadline : Deadline) : void
+  + changeStatus(newStatus : TaskStatus) : void
+  + isPending() : boolean
+  + isOverdue(today : LocalDate) : boolean
+  + copy() : Task
+  + getId() : long
+  + getListId() : long
+  + getTitle() : TaskTitle
+  + getPriority() : Priority
+  + getDeadline() : Optional<Deadline>
+  + getStatus() : TaskStatus
+}
+class Username <<value object>> {
+  - value : String
+  + Username(value : String)
+  + value() : String
+}
+class PasswordHash <<value object>> {
+  - salt : String
+  - hash : String
+  + PasswordHash(salt : String, hash : String)
+  + salt() : String
+  + hash() : String
+}
+class ListName <<value object>> {
+  + {static} MAX_LENGTH : int = 40
+  - value : String
+  + ListName(value : String)
+  + value() : String
+}
+class TaskTitle <<value object>> {
+  + {static} MAX_LENGTH : int = 80
+  - value : String
+  + TaskTitle(value : String)
+  + value() : String
+}
+class Deadline <<value object>> {
+  - date : LocalDate
+  + Deadline(date : LocalDate)
+  + {static} upcoming(date : LocalDate, today : LocalDate) : Deadline
+  + isBefore(day : LocalDate) : boolean
+  + date() : LocalDate
+}
+enum Priority <<enumeration>> {
+  LOW
+  MEDIUM
+  HIGH
+}
+enum TaskStatus <<enumeration>> {
+  PENDING
+  DONE
+}
+
+User "1" -- "0..*" TaskList : owns >
+TaskList "1" -- "0..*" Task : contains >
+User "1" *-right- "1" Username
+User "1" *-left- "1" PasswordHash
+TaskList "1" *-right- "1" ListName
+Task "1" *-left- "1" TaskTitle
+Task "1" *-right- "0..1" Deadline
+Task "0..*" --> "1" Priority
+Task "0..*" --> "1" TaskStatus
+@enduml
