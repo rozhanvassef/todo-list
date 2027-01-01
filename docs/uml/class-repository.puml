@@ -1,0 +1,56 @@
+@startuml
+!include style.iuml
+hide circle
+hide empty members
+
+package "todo.repository" {
+  interface UserRepository <<interface>> {
+    + nextId() : long
+    + save(user : User) : void
+    + findByUsername(username : Username) : Optional<User>
+  }
+  interface TaskListRepository <<interface>> {
+    + nextId() : long
+    + save(list : TaskList) : void
+    + findById(id : long) : Optional<TaskList>
+    + findByOwner(ownerId : long) : List<TaskList>
+    + findByOwnerAndName(ownerId : long, name : ListName) : Optional<TaskList>
+    + deleteById(id : long) : void
+  }
+  interface TaskRepository <<interface>> {
+    + nextId() : long
+    + save(task : Task) : void
+    + findById(id : long) : Optional<Task>
+    + findByList(listId : long) : List<Task>
+    + deleteById(id : long) : void
+  }
+}
+package "todo.repository.memory" {
+  class InMemoryUserRepository {
+    - users : Map<Long, User>
+    - lastId : long
+  }
+  class InMemoryTaskListRepository {
+    - lists : Map<Long, TaskList>
+    - lastId : long
+  }
+  class InMemoryTaskRepository {
+    - tasks : Map<Long, Task>
+    - lastId : long
+  }
+}
+package "todo.model" {
+  class DataAccessException
+  class DomainException
+  class NotFoundException
+  class NotLoggedInException
+}
+UserRepository <|.. InMemoryUserRepository
+TaskListRepository <|.. InMemoryTaskListRepository
+TaskRepository <|.. InMemoryTaskRepository
+UserRepository .up.> DataAccessException : throws
+TaskListRepository .up.> DataAccessException : throws
+TaskRepository .up.> DataAccessException : throws
+DomainException <|-right- NotFoundException
+DomainException <|-left- NotLoggedInException
+@enduml

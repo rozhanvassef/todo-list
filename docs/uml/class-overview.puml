@@ -1,0 +1,77 @@
+@startuml
+!include style.iuml
+hide members
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+
+package "todo" {
+  class Main
+}
+package "todo.cli" #E8F5E9 {
+  interface MenuSection <<interface>>
+  class MainMenu
+  class AccountMenu
+  class ListMenu
+  class TaskMenu
+  class OverdueMenu
+}
+package "todo.service" #FFF3E0 {
+  class AccountService
+  class TaskListService
+  class TaskService
+  class OverdueTaskService
+  class OwnershipGuard
+  class Session
+  interface CurrentUser <<interface>>
+  interface PasswordHasher <<interface>>
+}
+package "todo.repository" #EDE7F6 {
+  interface UserRepository <<interface>>
+  interface TaskListRepository <<interface>>
+  interface TaskRepository <<interface>>
+}
+package "todo.repository.memory" #F3E5F5 {
+  class InMemoryUserRepository
+  class InMemoryTaskListRepository
+  class InMemoryTaskRepository
+}
+package "todo.security" #ECEFF1 {
+  class Pbkdf2PasswordHasher
+}
+
+Main ..> MainMenu : creates and starts
+MainMenu --> AccountService
+MainMenu ..> MenuSection
+AccountMenu .up.|> MenuSection
+ListMenu .up.|> MenuSection
+TaskMenu .up.|> MenuSection
+OverdueMenu .up.|> MenuSection
+AccountMenu --> AccountService
+ListMenu --> TaskListService
+TaskMenu --> TaskService
+OverdueMenu --> OverdueTaskService
+
+AccountService --> Session
+AccountService --> PasswordHasher
+Session .up.|> CurrentUser
+TaskListService --> OwnershipGuard
+TaskListService --> CurrentUser
+TaskService --> OwnershipGuard
+OverdueTaskService --> CurrentUser
+OwnershipGuard --> CurrentUser
+
+AccountService --> UserRepository
+TaskListService --> TaskListRepository
+TaskListService --> TaskRepository
+TaskService --> TaskRepository
+OverdueTaskService --> TaskListRepository
+OverdueTaskService --> TaskRepository
+OwnershipGuard --> TaskListRepository
+OwnershipGuard --> TaskRepository
+
+InMemoryUserRepository .up.|> UserRepository
+InMemoryTaskListRepository .up.|> TaskListRepository
+InMemoryTaskRepository .up.|> TaskRepository
+Pbkdf2PasswordHasher .up.|> PasswordHasher
+@enduml

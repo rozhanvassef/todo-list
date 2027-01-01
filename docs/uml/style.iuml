@@ -1,0 +1,22 @@
+skinparam shadowing false
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #37474F
+skinparam packageStyle folder
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E63
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+skinparam interface {
+  BackgroundColor #FFF8E1
+  BorderColor #37474F
+}

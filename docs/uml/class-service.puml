@@ -1,0 +1,99 @@
+@startuml
+!include style.iuml
+hide circle
+hide empty members
+
+package "todo.service" {
+  class AccountService {
+    - {static} MIN_PASSWORD_LENGTH : int = 8
+    - users : UserRepository
+    - hasher : PasswordHasher
+    - session : Session
+    + AccountService(users : UserRepository, hasher : PasswordHasher, session : Session)
+    + register(usernameText : String, password : String) : void
+    + login(usernameText : String, password : String) : void
+    + logout() : void
+    + currentUsername() : Optional<String>
+  }
+  class TaskListService {
+    - lists : TaskListRepository
+    - tasks : TaskRepository
+    - currentUser : CurrentUser
+    - guard : OwnershipGuard
+    + TaskListService(lists, tasks, currentUser, guard)
+    + createList(nameText : String) : TaskList
+    + getLists() : List<ListSummary>
+    + deleteList(listId : long) : void
+  }
+  class TaskService {
+    - tasks : TaskRepository
+    - guard : OwnershipGuard
+    - clock : Clock
+    + TaskService(tasks : TaskRepository, guard : OwnershipGuard, clock : Clock)
+    + addTask(listId : long, titleText : String, priority : Priority, deadlineDate : LocalDate) : Task
+    + getTasks(listId : long) : List<Task>
+    + getTask(taskId : long) : Task
+    + getEditableTask(taskId : long) : Task
+    + editTask(taskId : long, titleText : String, priority : Priority, deadlineDate : LocalDate) : void
+    + changeStatus(taskId : long, status : TaskStatus) : void
+    + deleteTask(taskId : long) : void
+  }
+  class OverdueTaskService {
+    - lists : TaskListRepository
+    - tasks : TaskRepository
+    - currentUser : CurrentUser
+    - clock : Clock
+    + OverdueTaskService(lists, tasks, currentUser, clock)
+    + getOverdueTasks() : List<OverdueTask>
+  }
+  class OwnershipGuard {
+    - lists : TaskListRepository
+    - tasks : TaskRepository
+    - currentUser : CurrentUser
+    + OwnershipGuard(lists, tasks, currentUser)
+    + requireOwnList(listId : long) : TaskList
+    + requireOwnTask(taskId : long) : Task
+  }
+  class Session {
+    - user : User [0..1]
+    + open(loggedInUser : User) : void
+    + close() : void
+    + getUser() : Optional<User>
+    + requireUserId() : long
+  }
+  interface CurrentUser <<interface>> {
+    + requireUserId() : long
+  }
+  interface PasswordHasher <<interface>> {
+    + hash(password : String) : PasswordHash
+    + matches(password : String, stored : PasswordHash) : boolean
+  }
+  class ListSummary <<record>> {
+    - id : long
+    - name : String
+    - remainingTasks : long
+  }
+  class OverdueTask <<record>> {
+    - task : Task
+    - listName : String
+  }
+}
+package "todo.security" {
+  class Pbkdf2PasswordHasher {
+    + hash(password : String) : PasswordHash
+    + matches(password : String, stored : PasswordHash) : boolean
+  }
+}
+AccountService --> "1" PasswordHasher
+AccountService --> "1" Session
+CurrentUser <|.. Session
+PasswordHasher <|.. Pbkdf2PasswordHasher
+TaskListService --> "1" OwnershipGuard
+TaskListService --> "1" CurrentUser
+TaskListService ..> ListSummary
+OverdueTaskService --> "1" CurrentUser
+OverdueTaskService ..> OverdueTask
+TaskService --> "1" OwnershipGuard
+OwnershipGuard --> "1" CurrentUser
+AccountService -[hidden]right- TaskListService
+@enduml
