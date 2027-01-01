@@ -1,0 +1,31 @@
+@startuml
+!include style.iuml
+skinparam nodesep 110
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+skinparam artifact {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E63
+}
+skinparam component {
+  BackgroundColor #E8F5E9
+  BorderColor #37474F
+}
+actor User
+node "<<device>>\nPersonal Computer" as pc {
+  node "<<executionEnvironment>>\nTerminal" as term
+  node "<<executionEnvironment>>\nJava Runtime (JRE 17+)" as jre {
+    artifact "todo.jar" as jar
+  }
+}
+component "To Do List application\n(cli, service, repository, model)" as app
+User -right- term : keyboard and screen
+term -right- jre : stdin / stdout
+jar ..> app : <<manifest>>
+note bottom of app
+  Data is kept in the memory of this process
+  and is lost when the program ends.
+end note
+@enduml
