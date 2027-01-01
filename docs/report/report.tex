@@ -1,0 +1,608 @@
+% Compile with XeLaTeX (run it twice).
+\documentclass[12pt,a4paper]{article}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage[width=1.5cm,height=1.5cm,left=2cm,right=2cm,top=2.5cm,bottom=3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xepersian}
+
+% B Nazanin and Times New Roman are used when they are available.
+\IfFileExists{BNazanin.ttf}{%
+  \settextfont[
+    Scale=1.2,
+    BoldFont=B Nazanin Bold.ttf,
+  ]{BNazanin.ttf}%
+}{%
+  \IfFontExistsTF{B Nazanin}%
+    {\settextfont[Scale=1.2]{B Nazanin}}%
+    {\settextfont[Scale=1.2]{Nazli}}%
+}
+\IfFontExistsTF{Times New Roman}
+  {\setlatintextfont[Scale=1]{Times New Roman}}
+  {\setlatintextfont[Scale=1]{Liberation Serif}}
+
+% B Nazanin has no bullet glyph -> use the math bullet
+\setlist[itemize,1]{label=$\bullet$}
+\setlist[itemize,2]{label=$\circ$}
+
+% Images are read from the repository folders, or from "images" if the report is moved.
+\graphicspath{{./}{images/}{../domain/}{../domain/stories/}{../uml/}}
+
+% ----------------------------
+% Header style
+% ----------------------------
+\fancypagestyle{simpleheader}{
+    \fancyhf{}
+    \fancyhead[L]{%
+        \vspace{-0.2cm}
+        \textbf{گزارش میان‌ترم عملی - مدیریت کارهای روزانه}
+    }
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{1pt}
+    \setlength{\headheight}{40pt}
+    \setlength{\headsep}{15pt}
+    \renewcommand{\headrule}{\vspace{0.3cm}\hrule height \headrulewidth \vspace{0pt}}
+}
+\fancypagestyle{logo}{
+    \fancyhf{}
+    \fancyhead[R]{%
+        \raggedleft
+        \textbf{دکتر فلاح}\\
+        روژان واصف - ۴۰۱۱۳۴۳۴
+    }
+    \fancyhead[L]{%
+        \raggedright
+        \textbf{اصول طراحی نرم‌افزار}\\
+        میان‌ترم عملی فردی
+    }
+    \fancyhead[C]{%
+        \vspace{-0.5cm}
+        \includegraphics[height=1.6cm]{logo.png}\\[0.1cm]
+        دانشگاه صنعتی امیرکبیر\\
+        دانشکده ریاضی و علوم کامپیوتر
+    }
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{1pt}
+    \setlength{\headheight}{40pt}
+    \setlength{\headsep}{15pt}
+    \renewcommand{\footrulewidth}{0pt}
+    \renewcommand{\headrule}{\vspace{0.3cm}\hrule height \headrulewidth \vspace{0pt}}
+}
+
+\renewcommand{\baselinestretch}{1.5}
+
+% ----------------------------
+% Helper macros
+% ----------------------------
+\newcommand{\en}[1]{\lr{#1}}
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+\newcolumntype{P}[1]{>{\raggedleft\arraybackslash}m{#1}}
+\newcommand{\story}[1]{\begin{center}\includegraphics[scale=0.3]{#1}\end{center}}
+
+\newcommand{\repolink}{https://github.com/rozhanvassef/todo-list}
+
+% ----------------------------
+% Code listing style (Java)
+% ----------------------------
+\definecolor{kwblue}{RGB}{0,0,150}
+\definecolor{cmtgray}{RGB}{110,110,110}
+\definecolor{strpurple}{RGB}{160,32,200}
+\definecolor{codebg}{RGB}{247,247,247}
+
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{kwblue}\bfseries,
+    commentstyle=\color{cmtgray}\itshape,
+    stringstyle=\color{strpurple},
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{gray!50},
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\begin{document}
+\sloppy
+\pagestyle{simpleheader}
+\thispagestyle{logo}
+\vspace*{0.4cm}
+
+\begin{center}
+    {\Large\textbf{مدیریت کارهای روزانه (\en{To Do List})}}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{نام و نام خانوادگی} & روژان واصف \\
+\hline
+\textbf{شمارهٔ دانشجویی} & ۴۰۱۱۳۴۳۴ \\
+\hline
+\textbf{لینک مخزن} & \href{\repolink}{\code{\repolink}} \\
+\hline
+\end{tabular}
+\end{center}
+
+% =====================================================
+\section{معرفی برنامه}
+
+این برنامه به هر کاربر امکان می‌دهد پس از ساخت حساب، کارهای خود را در چند فهرست نگه دارد، برای آن‌ها اولویت و مهلت تعیین کند و کارهای عقب‌افتاده را ببیند. برنامه با جاوا نوشته شده است، رابط خط فرمان دارد و داده‌ها را در حافظه نگه می‌دارد؛ بنابراین داده‌ها با پایان برنامه پاک می‌شوند.
+
+کار در سه گام پیش رفته است: ابتدا دامنه طراحی شد، سپس نسخهٔ اولیه ساخته شد و در پایان برنامه با معماری لایه‌ای و اصول \en{SOLID} بازطراحی شد. رفتار برنامه پیش و پس از بازطراحی با ۴۰ سناریوی یکسان مقایسه شده است.
+
+% =====================================================
+\section{طراحی دامنه}
+
+\subsection{داستان‌های دامنه}
+
+در هر نمودار، نقش‌ها (مهمان، کاربر و سامانه) با رنگ آبی و اشیای کاری با رنگ زرد نمایش داده شده‌اند. شمارهٔ روی پیکان‌ها ترتیب فعالیت‌ها را نشان می‌دهد. در داستان‌سرایی دامنه نمادی برای شرط وجود ندارد؛ به همین دلیل هر مسیر جایگزین در نموداری جداگانه پس از مسیر اصلی آمده است.
+
+\subsubsection*{بخش اول: حساب کاربری}
+\story{01-register}
+\story{01-alt-invalid}
+\story{02-login}
+\story{02-alt-wrong}
+\story{03-logout}
+\story{03-alt-after-logout}
+
+\subsubsection*{بخش دوم: مدیریت فهرست‌ها}
+\story{04-create-list}
+\story{04-alt-invalid}
+\story{05-view-lists}
+\story{05-alt-empty}
+\story{06-delete-list}
+\story{06-alt-not-empty}
+
+\subsubsection*{بخش سوم: مدیریت کارها}
+\story{07-add-task}
+\story{07-alt-invalid}
+\story{08-view-tasks}
+\story{08-alt-empty}
+\story{09-edit-task}
+\story{09-alt-done}
+\story{09-alt-invalid}
+\story{10-change-status}
+\story{10-alt-same}
+\story{11-delete-task}
+\story{11-alt-cancel}
+\story{12-view-overdue}
+\story{12-alt-none}
+
+\subsubsection*{مسیر جایگزین مشترک}
+\story{04-12-alt-not-found}
+
+\subsection{مدل دامنه}
+
+مفاهیم اصلی از اشیای کاری داستان‌ها به دست آمده‌اند. مفهومی که هویت مستقل دارد و در طول زمان دنبال می‌شود، موجودیت است؛ مفهومی که فقط مقدار آن اهمیت دارد، شیء مقداری است. شکل \ref{fig:domain} مدل کامل را نشان می‌دهد.
+
+\begin{center}
+\small\linespread{1.25}\selectfont
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|P{9.6cm}|}
+\hline
+\textbf{نام} & \textbf{نوع} & \textbf{مسئولیت و قاعده‌ها} \\
+\hline
+\code{User} & موجودیت & حساب کاربر؛ با شناسه شناخته می‌شود و رمز عبور را فقط به‌صورت هش نگه می‌دارد. \\
+\hline
+\code{TaskList} & موجودیت & فهرستی که به یک کاربر تعلق دارد و مالکیت خود را بررسی می‌کند. \\
+\hline
+\code{Task} & موجودیت & کاری که به یک فهرست تعلق دارد؛ با وضعیت انجام‌نشده ساخته می‌شود، ویرایش کار انجام‌شده و ثبت وضعیت فعلی را رد می‌کند. \\
+\hline
+\code{Username} & شیء مقداری & نام کاربری غیرخالی، پس از حذف فاصله‌های ابتدا و انتها. \\
+\hline
+\code{PasswordHash} & شیء مقداری & هش رمز عبور همراه با \en{salt}. \\
+\hline
+\code{ListName} & شیء مقداری & نام فهرست با طول ۱ تا ۴۰ نویسه. \\
+\hline
+\code{TaskTitle} & شیء مقداری & عنوان کار با طول ۱ تا ۸۰ نویسه. \\
+\hline
+\code{Deadline} & شیء مقداری & مهلت میلادی؛ مهلت جدید نباید قبل از امروز باشد. \\
+\hline
+\code{Priority} & مقدار شمارشی & کم، متوسط یا زیاد. \\
+\hline
+\code{TaskStatus} & مقدار شمارشی & انجام‌نشده یا انجام‌شده. \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{domain-model}
+\caption{مدل دامنه: موجودیت‌ها، اشیای مقداری، فیلدها، امضای متدها و تعدد روابط}
+\label{fig:domain}
+\end{figure}
+
+\needspace{7\baselineskip}
+\noindent \textbf{روابط و تعدد آن‌ها:}
+\begin{itemize}
+    \item هر کاربر صفر یا چند فهرست دارد و هر فهرست دقیقاً به یک کاربر تعلق دارد.
+    \item هر فهرست صفر یا چند کار دارد و هر کار دقیقاً به یک فهرست تعلق دارد.
+    \item هر کار دقیقاً یک عنوان، یک اولویت و یک وضعیت و حداکثر یک مهلت دارد.
+\end{itemize}
+
+% =====================================================
+\section{پیاده‌سازی اولیه}
+
+نسخهٔ اولیه از چهار بخش جدا تشکیل شده است:
+
+\begin{itemize}
+    \item \textbf{مدل (\code{todo.model}):} موجودیت‌ها، اشیای مقداری و قاعده‌های آن‌ها.
+    \item \textbf{سرویس (\code{TodoService}):} اجرای همهٔ داستان‌ها و نگهداری داده‌ها در سه \code{Map}.
+    \item \textbf{رابط کاربری (\code{TodoCli}):} منو، دریافت ورودی و نمایش نتیجه.
+    \item \textbf{راه‌اندازی (\code{Main}):} ساخت اشیا و شروع برنامه.
+\end{itemize}
+
+این نسخه همهٔ داستان‌ها را اجرا می‌کرد، اما بررسی طراحی آن مشکلات زیر را نشان داد:
+
+\begin{itemize}
+    \item \code{TodoService} مسئول حساب، فهرست، کار، هش رمز عبور و ذخیره‌سازی بود و چند دلیل مستقل برای تغییر داشت.
+    \item منطق برنامه مستقیماً به \code{Map} وابسته بود؛ تغییر شیوهٔ ذخیره‌سازی به تغییر سرویس نیاز داشت.
+    \item سرویس، الگوریتم هش را درون خود داشت و جایگزینی آن بدون تغییر سرویس ممکن نبود.
+    \item افزودن هر گزینهٔ منو به تغییر چند بخش از \code{TodoCli} نیاز داشت.
+\end{itemize}
+
+خروجی این نسخه برای ۴۰ سناریو در فایل \code{docs/behavior/before.txt} ثبت شد تا مبنای مقایسه باشد.
+
+% =====================================================
+\section{بازطراحی و معماری}
+
+\subsection{معماری لایه‌ای}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|P{9.2cm}|}
+\hline
+\textbf{لایه} & \textbf{بسته} & \textbf{مسئولیت} \\
+\hline
+رابط کاربری & \code{todo.cli} & دریافت ورودی، بررسی شکل آن، فراخوانی سرویس و نمایش نتیجه یا خطا. \\
+\hline
+سرویس & \code{todo.service} & اجرای داستان‌های کاربری، بررسی ورود و مالکیت و هماهنگی مراحل. \\
+\hline
+دسترسی به داده & \code{todo.repository} & واسط مخزن‌ها و قرارداد متدها؛ پیاده‌سازی درون‌حافظه‌ای در \code{todo.repository.memory}. \\
+\hline
+مدل دامنه & \code{todo.model} & موجودیت‌ها، اشیای مقداری و خطاهای مشترک. این بسته به هیچ لایه‌ای وابسته نیست. \\
+\hline
+\end{tabular}
+\end{center}
+
+هش رمز عبور در بستهٔ \code{todo.security} قرار دارد. مسیر معمول هر درخواست از رابط کاربری به سرویس و از سرویس به واسط مخزن است. رابط کاربری به هیچ مخزنی دسترسی ندارد و سرویس‌ها فقط واسط مخزن‌ها را می‌شناسند. تنها کلاس \code{Main} پیاده‌سازی‌ها را می‌سازد و آن‌ها را از طریق سازنده به سرویس‌ها می‌دهد:
+
+\begin{latin}
+\vspace{0.7cm}
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}
+Session session = new Session();
+OwnershipGuard guard = new OwnershipGuard(lists, tasks, session);
+AccountService accountService = new AccountService(users, new Pbkdf2PasswordHasher(), session);
+TaskListService listService = new TaskListService(lists, tasks, session, guard);
+TaskService taskService = new TaskService(tasks, guard, clock);
+OverdueTaskService overdueService = new OverdueTaskService(lists, tasks, session, clock);
+\end{lstlisting}
+\end{minipage}
+\vspace{0.3cm}
+\end{latin}
+
+\needspace{8\baselineskip}
+\subsection{کاربرد اصول \en{SOLID}}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|P{6.6cm}|P{7.2cm}|}
+\hline
+\textbf{اصل} & \textbf{پیش از بازطراحی} & \textbf{پس از بازطراحی} \\
+\hline
+\en{SRP} & \code{TodoService} همهٔ داستان‌ها، هش و ذخیره‌سازی را بر عهده داشت. & هر سرویس یک گروه از داستان‌ها را اجرا می‌کند و هش، مالکیت و ذخیره‌سازی کلاس‌های جدا دارند. \\
+\hline
+\en{OCP} & افزودن گزینهٔ منو به تغییر \code{switch} و متدهای \code{TodoCli} نیاز داشت. & بخش جدید منو با پیاده‌سازی \code{MenuSection} اضافه می‌شود و \code{MainMenu} تغییر نمی‌کند؛ فقط \code{Main} آن را به فهرست می‌افزاید. \\
+\hline
+\en{LSP} & واسطی برای ذخیره‌سازی وجود نداشت. & هر پیاده‌سازی مخزن که قرارداد واسط را رعایت کند، بدون تغییر سرویس قابل جایگزینی است. \\
+\hline
+\en{ISP} & همهٔ بخش‌ها به یک سرویس بزرگ وابسته بودند. & برای هر موجودیت یک واسط مخزن جدا وجود دارد. سرویس‌های فهرست و کار از نشست، فقط واسط کوچک \code{CurrentUser} را می‌بینند. \\
+\hline
+\en{DIP} & سرویس به \code{Map} و الگوریتم هش وابسته بود. & سرویس‌ها به واسط مخزن‌ها و \code{PasswordHasher} وابسته‌اند و پیاده‌سازی را از سازنده می‌گیرند. \\
+\hline
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection{مسئولیت لایه‌ها در هر داستان کاربری}
+
+در داستان‌های ۴ تا ۱۲، سرویس پیش از هر کار وجود کاربر واردشده را بررسی می‌کند. در داستان‌هایی که شناسه دریافت می‌شود، کلاس \code{OwnershipGuard} وجود مورد و مالکیت آن را نیز بررسی می‌کند.
+
+\begin{center}
+\small\linespread{1.25}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|P{2.1cm}|P{4.2cm}|P{4.9cm}|P{3.9cm}|}
+\hline
+\textbf{داستان} & \textbf{\en{cli}} & \textbf{سرویس} & \textbf{مخزن} \\
+\hline
+۱. ثبت‌نام & دریافت نام کاربری و رمز عبور و نمایش نتیجه & بررسی قاعده‌ها و یکتایی نام، درخواست هش و ساخت حساب & جست‌وجوی کاربر با نام و ثبت کاربر \\
+\hline
+۲. ورود & دریافت نام کاربری و رمز عبور و نمایش نتیجه & تطبیق رمز با هش و باز کردن نشست & جست‌وجوی کاربر با نام \\
+\hline
+۳. خروج & دریافت درخواست و نمایش منوی مهمان & بستن نشست & بدون مسئولیت \\
+\hline
+۴. ایجاد فهرست & دریافت نام و نمایش شناسهٔ فهرست & بررسی طول و تکراری نبودن نام و ساخت فهرست & جست‌وجوی فهرست با مالک و نام و ثبت فهرست \\
+\hline
+۵. مشاهدهٔ فهرست‌ها & نمایش شناسه، نام و تعداد یا پیام نبود فهرست & شمارش کارهای انجام‌نشدهٔ هر فهرست & یافتن فهرست‌های کاربر و کارهای هر فهرست \\
+\hline
+۶. حذف فهرست & دریافت شناسه و نمایش نتیجه یا دلیل رد & بررسی مالکیت و خالی بودن فهرست & یافتن فهرست و کارهای آن و حذف فهرست \\
+\hline
+۷. افزودن کار & دریافت مقدارها و بررسی شکل شناسه، اولویت و تاریخ & بررسی مالکیت، عنوان و مهلت و ساخت کار & یافتن فهرست و ثبت کار \\
+\hline
+۸. مشاهدهٔ کارها & دریافت شناسه و نمایش کارها یا پیام فهرست خالی & بررسی مالکیت فهرست و برگرداندن کارها & یافتن فهرست و کارهای آن \\
+\hline
+۹. ویرایش کار & نمایش مقدار فعلی، دریافت مقدار جدید و بررسی شکل آن & بررسی مالکیت، وضعیت و همهٔ مقدارها پیش از تغییر & یافتن کار و فهرست آن و ثبت کار \\
+\hline
+۱۰. تغییر وضعیت & دریافت شناسه و وضعیت جدید و نمایش نتیجه & بررسی مالکیت و تغییر وضعیت از طریق \code{Task} & یافتن کار و فهرست آن و ثبت کار \\
+\hline
+۱۱. حذف کار & نمایش عنوان کار و دریافت تأیید کاربر & بررسی مالکیت و حذف کار پس از تأیید & یافتن کار و فهرست آن و حذف کار \\
+\hline
+۱۲. کارهای عقب‌افتاده & نمایش کارها همراه با نام فهرست یا پیام نبود کار & انتخاب کارهای عقب‌افتاده و مرتب‌سازی با مهلت و شناسه & یافتن فهرست‌های کاربر و کارهای هر فهرست \\
+\hline
+\end{tabular}
+\end{center}
+
+\needspace{0.75\textheight}
+\subsection{قرارداد واسط‌های مخزن}
+
+هر واسط یک پیاده‌سازی درون‌حافظه‌ای در بستهٔ \code{todo.repository.memory} دارد. نام هر پیاده‌سازی از پیشوند \code{InMemory} و نام واسط تشکیل شده است؛ مانند \code{InMemoryTaskRepository}. قرارداد کامل هر متد به‌صورت \en{Javadoc} در کد واسط‌ها نیز نوشته شده است.
+
+\begin{center}
+\small\linespread{1.25}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|c|P{3.1cm}|P{4.7cm}|P{3.3cm}|}
+\hline
+\textbf{متد} & \textbf{ورودی} & \textbf{نتیجهٔ موفق} & \textbf{نتیجهٔ خالی} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{متدهای مشترک هر سه واسط}} \\
+\hline
+\code{nextId} & ندارد & شناسه‌ای مثبت که پیش از این داده نشده است. & ندارد \\
+\hline
+\code{save} & موجودیت غیر \code{null} & موجودیت ثبت یا جایگزین مورد هم‌شناسه می‌شود و موارد دیگر تغییر نمی‌کنند. & ندارد \\
+\hline
+\multicolumn{4}{|c|}{\code{\textbf{UserRepository}}} \\
+\hline
+\code{findByUsername} & نام کاربری & کاربری که همین نام را دارد. & \code{Optional.empty} \\
+\hline
+\multicolumn{4}{|c|}{\code{\textbf{TaskListRepository}}} \\
+\hline
+\code{findById} & شناسهٔ فهرست & فهرست دارای این شناسه. & \code{Optional.empty} \\
+\hline
+\code{findByOwner} & شناسهٔ کاربر & فهرست‌های کاربر به ترتیب شناسه. & \code{List} خالی \\
+\hline
+\code{findByOwnerAndName} & شناسهٔ کاربر و نام فهرست & فهرست کاربر با همین نام. & \code{Optional.empty} \\
+\hline
+\code{deleteById} & شناسهٔ فهرست & فهرست حذف می‌شود؛ شناسهٔ ناموجود اثری ندارد. & ندارد \\
+\hline
+\multicolumn{4}{|c|}{\code{\textbf{TaskRepository}}} \\
+\hline
+\code{findById} & شناسهٔ کار & کار دارای این شناسه. & \code{Optional.empty} \\
+\hline
+\code{findByList} & شناسهٔ فهرست & کارهای فهرست به ترتیب شناسه. & \code{List} خالی \\
+\hline
+\code{deleteById} & شناسهٔ کار & کار حذف می‌شود؛ شناسهٔ ناموجود اثری ندارد. & ندارد \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent \textbf{تفاوت نتیجهٔ خالی و خطای دسترسی:} نتیجهٔ خالی یعنی جست‌وجو کامل شده و موردی پیدا نشده است. اگر خواندن یا نوشتن کامل نشود، همهٔ متدها خطای \code{DataAccessException} می‌دهند. رابط کاربری برای این خطا پیام جداگانهٔ «دسترسی به داده‌ها ممکن نشد» را نمایش می‌دهد و آن را با «مورد یافت نشد» یکی نمی‌گیرد.
+
+% =====================================================
+\needspace{0.75\textheight}
+\section{نتایج بررسی رفتار}
+
+برای بررسی حفظ رفتار، کلاس \code{BehaviorCheck} ورودی‌های یکسان را از راه خط فرمان به هر دو نسخه داده است. این کلاس فقط از \code{Main.start} استفاده می‌کند؛ بنابراین بدون تغییر روی هر دو نسخه اجرا می‌شود. تاریخ امروز در سناریوها ۱۰ ژانویهٔ ۲۰۲۷ است و برای کارهای عقب‌افتاده، ساعت برنامه یک یا دو روز جلو برده می‌شود. پس از هر درخواست ردشده‌ای که می‌توانست داده‌ای را تغییر دهد نیز داده‌ها در سناریوهای مربوط بررسی شده‌اند.
+
+\begin{center}
+\small\linespread{1.25}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|P{2.3cm}|P{7.4cm}|c|c|c|}
+\hline
+\textbf{داستان} & \textbf{رفتار بررسی‌شده} & \textbf{سناریو} & \textbf{پیش} & \textbf{پس} \\
+\hline
+۱. ثبت‌نام & ثبت‌نام درست، نام خالی، رمز خالی، رمز ۷ نویسه‌ای و نام تکراری & ۵ & درست & یکسان \\
+\hline
+۲. ورود & ورود درست، رمز نادرست، نام ناموجود و مهمان ماندن پس از خطا & ۳ & درست & یکسان \\
+\hline
+۳. خروج & رد داستان‌های ۴ تا ۱۲ پس از خروج و باقی ماندن داده‌ها برای ورود بعد & ۲ & درست & یکسان \\
+\hline
+۴. ایجاد فهرست & حذف فاصله‌ها، طول ۰، ۴۰ و ۴۱، نام تکراری و نام یکسان برای دو کاربر & ۴ & درست & یکسان \\
+\hline
+۵. مشاهدهٔ فهرست‌ها & شمارش کارهای انجام‌نشده، فهرست خالی با تعداد صفر و نبود فهرست & ۲ & درست & یکسان \\
+\hline
+۶. حذف فهرست & حذف فهرست خالی، رد فهرست دارای کار انجام‌شده و شناسهٔ نامجاز & ۳ & درست & یکسان \\
+\hline
+۷. افزودن کار & عنوان تکراری، طول ۰، ۸۰ و ۸۱، اولویت و تاریخ نامعتبر، مهلت گذشته و شناسهٔ نامجاز & ۴ & درست & یکسان \\
+\hline
+۸. مشاهدهٔ کارها & نمایش کارهای همان فهرست، فهرست خالی و شناسهٔ نامجاز & ۳ & درست & یکسان \\
+\hline
+۹. ویرایش کار & ویرایش همهٔ مقدارها، حذف مهلت، لغو کامل با یک مقدار نامعتبر، کار انجام‌شده، مهلت گذشتهٔ بدون تغییر و شناسهٔ نامجاز & ۵ & درست & یکسان \\
+\hline
+۱۰. تغییر وضعیت & تغییر در هر دو جهت، به‌روز شدن تعداد، رد وضعیت فعلی و شناسهٔ نامجاز & ۳ & درست & یکسان \\
+\hline
+۱۱. حذف کار & حذف در هر دو وضعیت پس از تأیید، انصراف و شناسهٔ نامجاز & ۳ & درست & یکسان \\
+\hline
+۱۲. کارهای عقب‌افتاده & انتخاب و ترتیب کارها، مهلت امروز و پنهان بودن کارهای دیگران & ۳ & درست & یکسان \\
+\hline
+\multicolumn{2}{|c|}{\textbf{مجموع}} & \textbf{۴۰} & \textbf{۴۰ موفق} & \textbf{۴۰ موفق} \\
+\hline
+\end{tabular}
+\end{center}
+
+منظور از شناسهٔ نامجاز، شناسهٔ ناموجود یا متعلق به کاربر دیگر است که در هر دو حالت پیام «مورد یافت نشد» نمایش داده می‌شود. خروجی کامل دو نسخه در فایل‌های \code{before.txt} و \code{after.txt} در پوشهٔ \code{docs/behavior} ثبت شده است و مقایسهٔ آن‌ها هیچ تفاوتی نشان نداد؛ بنابراین رفتار برنامه پس از بازطراحی حفظ شده است.
+
+علاوه بر این، کلاس \code{RepositoryContractCheck} قرارداد مخزن‌ها و تفاوت نتیجهٔ خالی با خطای دسترسی را بررسی می‌کند و هر ۱۶ بررسی آن موفق بوده است.
+
+% =====================================================
+\section{نمودارهای \en{UML}}
+
+نمودارها مطابق کد نهایی رسم شده‌اند. فایل اصلی آن‌ها با پسوند \code{.puml} در پوشهٔ \code{docs/uml} قرار دارد.
+
+\subsection{نمودار کلاس}
+
+شکل \ref{fig:overview} کلاس‌های اصلی و وابستگی لایه‌ها را نشان می‌دهد. جزئیات هر لایه در شکل‌های بعد آمده است. جزئیات کلاس‌های مدل همان شکل \ref{fig:domain} است.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{class-overview}
+\caption{نمودار کلاس: نمای کلی لایه‌ها}
+\label{fig:overview}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{class-cli}
+\caption{نمودار کلاس: لایهٔ رابط کاربری}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=0.88\textheight]{class-service}
+\caption{نمودار کلاس: لایهٔ سرویس}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{class-repository}
+\caption{نمودار کلاس: واسط مخزن‌ها، پیاده‌سازی‌های درون‌حافظه‌ای و خطاها}
+\end{figure}
+
+\needspace{8\baselineskip}
+\subsection{نمودار شیء}
+
+این نمودار وضعیت برنامه را پس از ورود کاربر \en{ali}، ساخت دو فهرست، افزودن سه کار و انجام یکی از آن‌ها نشان می‌دهد. در این وضعیت، تعداد کارهای باقی‌ماندهٔ هر دو فهرست یک است.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{object}
+\caption{نمودار شیء}
+\end{figure}
+
+\subsection{نمودار فعالیت}
+
+ویرایش کار (داستان ۹) برای این نمودار انتخاب شده است، زیرا بیشترین مسیرهای جایگزین را دارد. کار فقط زمانی ثبت می‌شود که همهٔ بررسی‌ها موفق باشند.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.78\textheight]{activity-edit-task}
+\caption{نمودار فعالیت: ویرایش کار}
+\end{figure}
+
+\subsection{نمودار کامپوننت}
+
+دایره خدمت ارائه‌شده و نیم‌دایره خدمت موردنیاز را نشان می‌دهد. لایهٔ سرویس به واسط مخزن‌ها نیاز دارد و پیاده‌سازی درون‌حافظه‌ای این نیاز را برآورده می‌کند.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{component}
+\caption{نمودار کامپوننت}
+\end{figure}
+
+\subsection{نمودار استقرار}
+
+همهٔ لایه‌ها در یک فایل \code{todo.jar} قرار می‌گیرند و در یک محیط اجرای جاوا روی رایانهٔ کاربر اجرا می‌شوند. برنامه به پایگاه داده یا شبکه نیاز ندارد.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{deployment}
+\caption{نمودار استقرار}
+\end{figure}
+
+\subsection{نمودار توالی (امتیازی)}
+
+این نمودار تغییر وضعیت کار (داستان ۱۰) را نشان می‌دهد. مخزن‌ها با نام واسط خود نمایش داده شده‌اند، زیرا سرویس پیاده‌سازی آن‌ها را نمی‌شناسد.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{sequence-change-status}
+\caption{نمودار توالی: تغییر وضعیت کار}
+\end{figure}
+
+% =====================================================
+\section{تصمیم‌های طراحی}
+
+\begin{itemize}
+    \item \textbf{قاعده در محل مناسب:} قاعدهٔ طول نام و عنوان در شیء مقداری، قاعدهٔ وضعیت کار در \code{Task} و قاعده‌های یکتایی، ورود و مالکیت در سرویس قرار دارند. شکل ورودی در رابط کاربری بررسی می‌شود.
+    \item \textbf{مالکیت متمرکز:} قاعدهٔ مالکیت فقط در \code{OwnershipGuard} نوشته شده است تا در سرویس‌ها تکرار نشود. برای شناسهٔ ناموجود و شناسهٔ متعلق به دیگری یک پیام نمایش داده می‌شود تا وجود دادهٔ دیگران آشکار نشود.
+    \item \textbf{ثبت صریح تغییر:} مخزن کارها نسخهٔ جداگانه‌ای از هر کار برمی‌گرداند؛ بنابراین تا زمانی که \code{save} فراخوانی نشود، دادهٔ ثبت‌شده تغییر نمی‌کند.
+    \item \textbf{ویرایش یکجا:} در ویرایش کار، همهٔ مقدارهای جدید پیش از تغییر بررسی می‌شوند. اگر مهلت فعلی گذشته باشد و کاربر آن را تغییر ندهد، ویرایش عنوان و اولویت همچنان مجاز است.
+    \item \textbf{هش رمز عبور:} از \en{PBKDF2} همراه با \en{salt} تصادفی استفاده شده است؛ بنابراین رمز یکسان دو کاربر، هش یکسان تولید نمی‌کند.
+    \item \textbf{ساعت قابل جایگزینی:} تاریخ امروز از \code{Clock} دریافت می‌شود. به این ترتیب، رفتار مهلت‌ها و کارهای عقب‌افتاده بدون انتظار برای گذشت زمان قابل بررسی است.
+    \item \textbf{حساسیت نام‌ها:} مقایسهٔ نام کاربری و نام فهرست به حروف بزرگ و کوچک انگلیسی حساس است، زیرا صورت آزمون فقط حذف فاصله‌های ابتدا و انتها را خواسته است.
+    \item \textbf{بدون کتابخانهٔ جانبی:} برنامه و بررسی‌ها فقط با \en{JDK} اجرا می‌شوند.
+\end{itemize}
+
+% =====================================================
+\section{مدیریت نسخه با \en{Git}}
+
+شاخهٔ \code{develop} از \code{main} و شاخهٔ هر مرحله از \code{develop} ساخته می‌شود. هر شاخه با \en{Pull Request} در \code{develop} ادغام می‌شود و نسخهٔ نهایی نیز با \en{Pull Request} به \code{main} می‌رسد.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|P{3.4cm}|c|P{5.6cm}|}
+\hline
+\textbf{مرحله} & \textbf{شاخه} & \textbf{محتوا} \\
+\hline
+طراحی دامنه & \code{docs/domain-design} & داستان‌های دامنه و مدل دامنه \\
+\hline
+پیاده‌سازی اولیه & \code{feat/initial-version} & نسخهٔ اولیه و ثبت رفتار آن؛ برچسب \code{v0.1.0} \\
+\hline
+بازطراحی & \code{refactor/layered-architecture} & مخزن‌ها، سرویس‌ها، منوها و مقایسهٔ رفتار \\
+\hline
+نمودارهای \en{UML} & \code{docs/uml-diagrams} & نمودارهای مطابق کد نهایی \\
+\hline
+تحویل & \code{docs/final-report} & راهنمای اجرا و گزارش \\
+\hline
+نسخهٔ نهایی & \code{develop} به \code{main} & برچسب \code{v1.0.0} \\
+\hline
+\end{tabular}
+\end{center}
+
+\needspace{8\baselineskip}
+هر تغییر مستقل با پیام انگلیسی، فعل امری و حداکثر ۷۲ نویسه ثبت می‌شود؛ برای نمونه:
+
+\begin{latin}
+\vspace{0.7cm}
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language={}]
+feat: add domain entities and value objects
+refactor: add repository interfaces and contracts
+test: check repository contracts
+docs: add class diagrams
+\end{lstlisting}
+\end{minipage}
+\vspace{0.3cm}
+\end{latin}
+
+% =====================================================
+\needspace{8\baselineskip}
+\section{اجرای برنامه}
+
+برای اجرا، \en{JDK} نسخهٔ ۱۷ یا بالاتر لازم است. دستورهای زیر در پوشهٔ اصلی پروژه اجرا می‌شوند. راهنمای کامل و ساختار پروژه در فایل \code{README.md} آمده است.
+
+\begin{latin}
+\vspace{0.7cm}
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language={}]
+javac -encoding UTF-8 -d out -sourcepath src src/todo/Main.java
+java -cp out todo.Main
+\end{lstlisting}
+\end{minipage}
+\vspace{0.3cm}
+\end{latin}
+
+\end{document}
