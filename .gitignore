@@ -1,0 +1,20 @@
+# Compiled output
+out/
+*.class
+*.jar
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db
