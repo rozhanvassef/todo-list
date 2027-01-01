@@ -1,0 +1,70 @@
+@startuml
+!include style.iuml
+skinparam style strictuml
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #37474F
+  LifeLineBorderColor #78909C
+  LifeLineBackgroundColor #ECEFF1
+}
+hide footbox
+actor User
+participant ":TaskMenu" as cli
+participant ":TaskService" as service
+participant ":OwnershipGuard" as guard
+participant ":Session" as session
+participant ":TaskRepository" as tasks
+participant ":TaskListRepository" as lists
+participant "task : Task" as task
+
+User -> cli : task id, new status
+activate cli
+cli -> service : changeStatus(taskId, status)
+activate service
+service -> guard : requireOwnTask(taskId)
+activate guard
+guard -> session : requireUserId()
+activate session
+session -->> guard : userId
+deactivate session
+guard -> tasks : findById(taskId)
+activate tasks
+tasks -->> guard : Optional<Task>
+deactivate tasks
+opt task found
+  guard -> session : requireUserId()
+  activate session
+  session -->> guard : userId
+  deactivate session
+  guard -> lists : findById(listId)
+  activate lists
+  lists -->> guard : Optional<TaskList>
+  deactivate lists
+end
+alt task not found or list not owned by the user
+  guard -->> service : NotFoundException
+  service -->> cli : NotFoundException
+  cli -->> User : "not found" message
+else task belongs to the user
+  guard -->> service : task
+  deactivate guard
+  service -> task : changeStatus(status)
+  activate task
+  alt same as current status
+    task -->> service : DomainException
+    service -->> cli : DomainException
+    cli -->> User : reason of rejection
+  else different status
+    task -->> service
+    deactivate task
+    service -> tasks : save(task)
+    activate tasks
+    tasks -->> service
+    deactivate tasks
+    service -->> cli
+    deactivate service
+    cli -->> User : success message
+  end
+end
+deactivate cli
+@enduml
