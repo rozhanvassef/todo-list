@@ -1,0 +1,13 @@
+@startuml
+!include style.iuml
+title داستان ۴: ایجاد فهرست
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "نام فهرست" as W1
+file "فهرست" as W2
+
+User --> W1 : ۱. انتخاب می‌کند
+W1 --> System : در
+W2 <-- System : ۲. می‌سازد
+User <-- W2 : برای
+@enduml

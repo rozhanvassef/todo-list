@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title داستان ۱۲: مشاهدهٔ کارهای عقب‌افتاده
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "کارهای عقب‌افتاده" as W1
+file "کارها بر اساس مهلت و شناسه" as W2
+file "کارها همراه با نام فهرست" as W3
+
+User --> W1 : ۱. پیگیری می‌کند
+W1 --> System : در
+System --> W2 : ۲. مرتب می‌کند
+W3 <-- System : ۳. نشان می‌دهد
+User <-- W3 : به
+@enduml

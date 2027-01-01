@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title داستان ۹: ویرایش کار
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "کار انجام‌نشده" as W1
+file "عنوان، اولویت یا مهلت" as W2
+file "کار ویرایش‌شده" as W3
+
+User --> W1 : ۱. انتخاب می‌کند
+W1 --> System : در
+User --> W2 : ۲. تغییر می‌دهد
+W2 --> System : در
+W3 <-- System : ۳. ثبت می‌کند
+User <-- W3 : برای
+@enduml

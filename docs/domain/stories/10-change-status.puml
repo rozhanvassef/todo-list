@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title داستان ۱۰: تغییر وضعیت کار
+actor "کاربر" as User
+node "سامانهٔ مدیریت کارها" as System
+file "کار" as W1
+file "وضعیت جدید" as W2
+file "وضعیت کار و تعداد باقی‌مانده" as W3
+
+User --> W1 : ۱. انتخاب می‌کند
+W1 --> System : در
+User --> W2 : ۲. تعیین می‌کند
+W2 --> System : در
+W3 <-- System : ۳. به‌روز می‌کند
+User <-- W3 : برای
+@enduml
